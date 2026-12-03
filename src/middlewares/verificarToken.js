@@ -1,6 +1,7 @@
-const jwt = require('jsonwebtoken');
+import jwt from 'jsonwebtoken';
+import { registrarActividad } from '../utils/actividad.js';
 
-module.exports = (req, res, next) => {
+export default (req, res, next) => {
     const secreto = process.env.JWT_SECRET;
     if (typeof secreto !== 'string' || !secreto.trim()) {
         return next(new Error('JWT_SECRET no está configurado en el entorno del servidor'));
@@ -39,6 +40,7 @@ module.exports = (req, res, next) => {
             nombre: payload.nombre,
             rol: payload.rol === 'admin' ? 'admin' : 'estudiante'
         };
+        registrarActividad(req.usuario.id);
         return next();
     } catch (error) {
         if (error instanceof jwt.TokenExpiredError) {

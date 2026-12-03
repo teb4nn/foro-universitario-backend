@@ -1,6 +1,7 @@
-const jwt = require('jsonwebtoken');
+import jwt from 'jsonwebtoken';
+import { registrarActividad } from '../utils/actividad.js';
 
-module.exports = (req, res, next) => {
+export default (req, res, next) => {
     const authorization = req.get('Authorization');
     const coincidencia = authorization && authorization.match(/^Bearer\s+(\S+)$/i);
     const secreto = process.env.JWT_SECRET;
@@ -23,6 +24,7 @@ module.exports = (req, res, next) => {
                 nombre: payload.nombre,
                 rol: payload.rol === 'admin' ? 'admin' : 'estudiante'
             };
+            registrarActividad(req.usuario.id);
         }
     } catch (error) {
         if (!(error instanceof jwt.JsonWebTokenError)) {
